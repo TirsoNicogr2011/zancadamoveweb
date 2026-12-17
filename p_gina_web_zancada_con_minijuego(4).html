@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZANCADA — Cada zancada cuenta. | Propuesta B</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tipografía Sans Serif Geométrica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        geometric: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        zancada: {
+                            navy: '#0C2B4A',
+                            navyLight: '#153F69',
+                            cyan: '#00B8C7',
+                            cyanDark: '#0095A3',
+                            sky: '#7ACFE0',
+                            bg: '#F3F8FB',
+                            gridBg: '#DCE8EE',
+                            volt: '#D4E137',
+                        }
+                    },
+                    boxShadow: {
+                        'stripe': '0 13px 27px -5px rgba(12, 43, 74, 0.1), 0 8px 16px -8px rgba(12, 43, 74, 0.14)',
+                        'card-navy': '8px 8px 0px 0px #0C2B4A',
+                        'card-cyan': '5px 5px 0px 0px #00B8C7',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Cuadrícula técnica fiel a la captura de Propuesta B */
+        .propuesta-b-grid {
+            background-color: #DCE8EE;
+            background-image: 
+                linear-gradient(to right, rgba(12, 43, 74, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(12, 43, 74, 0.12) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .stripe-grid-light {
+            background-color: #F3F8FB;
+            background-image: 
+                linear-gradient(to right, rgba(12, 43, 74, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(12, 43, 74, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .stripe-grid-dark {
+            background-color: #0C2B4A;
+            background-image: 
+                linear-gradient(to right, rgba(122, 207, 224, 0.09) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(122, 207, 224, 0.09) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Marco inclinado característico del isologo en la captura */
+        .isologo-frame {
+            transform: skewX(-6deg);
+        }
+        .isologo-frame-inner {
+            transform: skewX(6deg);
+        }
+
+        @keyframes pulseDiamond {
+            0%, 100% { transform: rotate(45deg) scale(1); opacity: 0.25; }
+            50% { transform: rotate(45deg) scale(1.03); opacity: 0.4; }
+        }
+        .tech-diamond {
+            animation: pulseDiamond 8s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+
+        .bento-card {
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-2px);
+            border-color: #00B8C7;
+        }
+
+        /* Estilos del Canvas del Minijuego */
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-zancada-bg text-zancada-navy antialiased selection:bg-zancada-cyan selection:text-white overflow-x-hidden">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-zancada-navy text-white px-5 py-3.5 rounded-xl shadow-stripe border border-zancada-cyan/50 flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-zancada-cyan animate-ping"></span>
+            <p id="toast-message" class="text-sm font-medium tracking-wide">Acción completada</p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         1. NAVEGACIÓN SUPERIOR
+         ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 border-b border-zancada-navy/15 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Isologo ZANCADA con marco inclinado -->
+            <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                <div class="isologo-frame inline-flex items-center px-4 py-1.5 rounded-xl border-2 border-zancada-navy bg-white shadow-[3px_3px_0px_#00B8C7] group-hover:shadow-[4px_4px_0px_#0C2B4A] transition-all">
+                    <div class="isologo-frame-inner flex items-center gap-2.5">
+                        <svg class="w-7 h-7 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="20" cy="20" r="18" fill="#0C2B4A"/>
+                            <path d="M9 16.5C12.5 13.5 16.5 13.5 20 16.5C23.5 19.5 27.5 19.5 31 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M9 23.5C12.5 20.5 16.5 20.5 20 23.5C23.5 26.5 27.5 26.5 31 23.5" stroke="#7ACFE0" stroke-width="2.6" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-geometric font-extrabold italic text-lg tracking-[0.14em] text-zancada-navy">ZANCADA</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Enlaces de navegación -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-geometric font-semibold text-zancada-navy/85">
+                <a href="#arquitectura-diseno" class="hover:text-zancada-cyan transition-colors">Identidad Visual</a>
+                <a href="#producto" class="hover:text-zancada-cyan transition-colors">Zapatillas MOVE</a>
+                <a href="#minijuego" class="hover:text-zancada-cyan transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-zancada-volt border border-zancada-navy/40"></span>
+                    Minijuego
+                </a>
+                <a href="#encuesta" class="hover:text-zancada-cyan transition-colors">Encuesta</a>
+            </nav>
+
+            <!-- Botón CTA Header + Contador de Descuento Acumulado -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button type="button" onclick="openDiscountSummary()" id="discount-badge-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zancada-volt text-zancada-navy text-xs sm:text-sm font-geometric font-extrabold border-2 border-zancada-navy shadow-[2px_2px_0px_#0C2B4A] hover:brightness-105 active:scale-95 transition-all" title="Salta en el minijuego para atrapar regalos y acumular descuento">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+                    </svg>
+                    <span>Dto: <span id="discount-value">0</span>%</span>
+                </button>
+
+                <a href="#encuesta" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-zancada-navy text-white text-sm font-geometric font-bold hover:bg-zancada-cyan hover:text-zancada-navy transition-all shadow-sm">
+                    <span class="hidden sm:inline">Responder Encuesta</span>
+                    <span class="sm:hidden">Encuesta</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal de Resumen de Compra Simulada con Descuento -->
+    <div id="discount-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zancada-navy/75 p-4">
+        <div class="bg-white rounded-3xl border-[3px] border-zancada-cyan max-w-md w-full p-6 sm:p-7 shadow-stripe relative">
+            <button type="button" onclick="closeDiscountSummary()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-zancada-bg text-zancada-navy font-bold hover:bg-zancada-cyan transition-colors flex items-center justify-center" aria-label="Cerrar">
+                ✕
+            </button>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zancada-volt text-zancada-navy font-geometric text-xs font-extrabold uppercase tracking-wider mb-3">
+                Recompensa ZANCADA
+            </div>
+            <h3 class="font-geometric font-extrabold text-2xl text-zancada-navy mb-2">
+                Tu Descuento Acumulado
+            </h3>
+            <p class="text-sm text-zancada-navy/75 mb-5">
+                Cada regalo que atrapes saltando en el minijuego <strong>ZANCADA RUNNER</strong> suma un <strong>+1% de descuento</strong> acumulable en tus zapatillas <strong>ZNC-01 MOVE</strong>.
+            </p>
+            <div class="rounded-2xl bg-zancada-bg border border-zancada-navy/15 p-4 space-y-2.5 text-sm mb-5">
+                <div class="flex justify-between">
+                    <span class="text-zancada-navy/70">Regalos atrapados:</span>
+                    <span id="modal-gifts-count" class="font-geometric font-bold text-zancada-navy">0 regalos</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zancada-navy/70">Precio base ZNC-01:</span>
+                    <span class="font-geometric font-bold text-zancada-navy">90,00 €</span>
+                </div>
+                <div class="flex justify-between text-zancada-cyanDark">
+                    <span class="font-semibold">Descuento acumulado (<span id="modal-discount-pct">0</span>%):</span>
+                    <span id="modal-discount-eur" class="font-geometric font-extrabold">-0,00 €</span>
+                </div>
+                <div class="pt-2.5 border-t border-zancada-navy/15 flex justify-between items-baseline">
+                    <span class="font-geometric font-bold text-zancada-navy">Precio final estimado:</span>
+                    <span id="modal-final-price" class="font-geometric font-extrabold text-2xl text-zancada-navy">90,00 €</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-mono bg-zancada-navy text-white px-3 py-2 rounded-lg">CÓDIGO: MOVE<span id="modal-code-num">0</span></span>
+                <button type="button" onclick="closeDiscountSummary()" class="px-5 py-2.5 rounded-xl bg-zancada-cyan text-zancada-navy font-geometric font-bold text-sm hover:bg-zancada-sky transition-colors">
+                    Seguir jugando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. HERO SECTION (CUADRÍCULA TÉCNICA + FICHA DE MARCA)
+         ========================================================= -->
+    <section class="relative overflow-hidden propuesta-b-grid pt-10 pb-20 lg:pt-16 lg:pb-28 border-b-2 border-zancada-cyan">
+        <!-- Rombo geométrico de fondo -->
+        <div class="hidden lg:block absolute -right-16 bottom-8 w-80 h-80 border-2 border-zancada-navy/20 tech-diamond pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Barra superior de etiquetas exactas de la imagen -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div class="isologo-frame bg-zancada-navy text-white px-4 py-1.5 rounded-md shadow-[3px_3px_0px_#0C2B4A]">
+                    <span class="isologo-frame-inner block font-geometric font-bold italic text-xs tracking-[0.16em] uppercase">
+                        Ropa y Calzado
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-4 py-1.5 rounded-full bg-zancada-navy text-white font-geometric text-xs font-bold tracking-[0.14em] uppercase">
+                        Público · MOVE
+                    </span>
+                    <span class="px-4 py-1.5 rounded-full bg-zancada-cyan text-zancada-navy font-geometric text-xs font-bold tracking-[0.14em] uppercase">
+                        Valor · Comodidad
+                    </span>
+                </div>
+            </div>
+
+            <!-- Barra proporcional de paleta cromática exacta de la imagen -->
+            <div class="w-full h-3.5 rounded-full overflow-hidden flex shadow-sm mb-12 border border-zancada-navy/15" title="Proporción Cromática: Marino 52% · Turquesa 22% · Blanco 16% · Celeste 10%">
+                <div class="w-[52%] bg-[#0C2B4A]" title="Azul Marino #0C2B4A"></div>
+                <div class="w-[22%] bg-[#00B8C7]" title="Turquesa #00B8C7"></div>
+                <div class="w-[16%] bg-[#F3F8FB]" title="Blanco Frío #F3F8FB"></div>
+                <div class="w-[10%] bg-[#7ACFE0]" title="Celeste #7ACFE0"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                
+                <!-- Columna Izquierda: Narrativa y CTAs -->
+                <div class="lg:col-span-7 space-y-7">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-zancada-navy/15 shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-zancada-cyan"></span>
+                        <span class="text-xs font-geometric font-bold uppercase tracking-[0.14em] text-zancada-navy">
+                            Zapatillas · Tecnológica y Precisa
+                        </span>
+                    </div>
+
+                    <h1 class="font-geometric font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-zancada-navy leading-[1.06]">
+                        Cada zancada cuenta. <span class="block text-zancada-cyanDark mt-1">Comodidad diseñada con precisión.</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-zancada-navy/85 max-w-2xl leading-relaxed">
+                        Calzado creado para <strong>personas activas (MOVE)</strong> que exigen ergonomía, ligereza y respuesta técnica en cada movimiento. Una identidad visual limpia, estructurada y reconocible al instante.
+                    </p>
+
+                    <!-- Botones principales -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                        <a href="#minijuego" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-zancada-navy text-white font-geometric font-bold text-base hover:bg-zancada-navyLight transition-all shadow-stripe group">
+                            <span>Probar Minijuego Runner</span>
+                            <svg class="w-5 h-5 text-zancada-volt group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </a>
+
+                        <a href="#encuesta" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white text-zancada-navy border-2 border-zancada-navy font-geometric font-bold text-base hover:bg-zancada-cyan hover:border-zancada-cyan transition-all">
+                            <span>Responder Encuesta</span>
+                        </a>
+                    </div>
+
+                    <!-- Pie técnico de ficha -->
+                    <div class="pt-6 border-t border-zancada-navy/20 flex flex-wrap items-center justify-between gap-4 text-xs font-geometric font-bold tracking-[0.12em] uppercase text-zancada-navy">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-[#0C2B4A] border border-zancada-navy/30"></span>
+                            <span class="w-4 h-4 rounded-full bg-[#00B8C7] border border-zancada-navy/30"></span>
+                            <span class="w-4 h-4 rounded-full bg-[#F3F8FB] border border-zancada-navy/30"></span>
+                            <span class="w-4 h-4 rounded-full bg-[#7ACFE0] border border-zancada-navy/30"></span>
+                        </div>
+                        <span>Tipografía · Sans Serif Geométrica</span>
+                        <span>Logotipo · Isologo</span>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Tarjeta Central Exacta de la Captura -->
+                <div class="lg:col-span-5">
+                    <div class="relative mx-auto max-w-md">
+                        
+                        <!-- Bloque superior: Isologo + Eslogan sobre cuadrícula -->
+                        <div class="flex flex-col items-center text-center mb-5">
+                            <div class="isologo-frame px-7 py-3 rounded-2xl border-[2.5px] border-zancada-navy bg-white shadow-[3px_3px_0px_#0C2B4A] mb-2.5">
+                                <div class="isologo-frame-inner flex flex-col items-center">
+                                    <svg class="w-10 h-10 mb-1" viewBox="0 0 40 40" fill="none">
+                                        <circle cx="20" cy="20" r="18" fill="#0C2B4A"/>
+                                        <path d="M9 16.5C12.5 13.5 16.5 13.5 20 16.5C23.5 19.5 27.5 19.5 31 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                                        <path d="M9 23.5C12.5 20.5 16.5 20.5 20 23.5C23.5 26.5 27.5 26.5 31 23.5" stroke="#7ACFE0" stroke-width="2.6" stroke-linecap="round"/>
+                                    </svg>
+                                    <span class="font-geometric font-extrabold italic text-xl tracking-[0.16em] text-zancada-navy">ZANCADA</span>
+                                </div>
+                            </div>
+                            <p class="font-geometric font-medium text-base text-zancada-navy">Cada zancada cuenta.</p>
+                        </div>
+
+                        <!-- Tarjeta principal inclinada con borde cian y sombra marina -->
+                        <div class="relative">
+                            <div class="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-3xl bg-zancada-navy -rotate-1"></div>
+                            
+                            <div class="relative rounded-3xl bg-white border-[3px] border-zancada-cyan p-4 sm:p-5 -rotate-1 shadow-stripe">
+                                <!-- Contenedor oscuro de la zapatilla -->
+                                <div class="relative rounded-2xl bg-[#34363B] pt-8 pb-24 px-4 overflow-hidden flex items-center justify-center">
+                                    
+                                    <!-- Botón opcional para cargar foto propia de la zapatilla -->
+                                    <label class="absolute top-3 right-3 z-20 cursor-pointer px-2.5 py-1 rounded-lg bg-black/50 hover:bg-black/75 text-white/90 text-[10px] font-geometric font-semibold transition-colors" title="Subir imagen real de tu zapatilla">
+                                        <span>Cambiar foto</span>
+                                        <input type="file" accept="image/*" class="hidden" onchange="previewShoeImage(event)">
+                                    </label>
+
+                                    <img id="custom-shoe-preview" src="" alt="Zapatilla ZANCADA" class="hidden w-full max-h-56 object-contain z-10">
+
+                                    <!-- Ilustración vectorial fiel a la zapatilla blanca, gris y amarillo flúor -->
+                                    <svg id="vector-shoe-preview" class="w-full max-w-[290px] h-auto drop-shadow-[0_18px_16px_rgba(0,0,0,0.5)]" viewBox="0 0 380 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22 150C22 141 34 135 55 135H310C338 135 354 142 354 154C354 166 336 172 304 172H52C28 172 22 161 22 150Z" fill="#F1F5F9"/>
+                                        <path d="M24 152C38 156 68 160 110 162H45C28 162 22 156 24 152Z" fill="#94A3B8"/>
+                                        <path d="M218 138C242 132 288 124 335 128C348 132 355 142 351 154C340 166 296 169 246 167C232 162 222 150 218 138Z" fill="#D4E137"/>
+                                        <path d="M34 140C34 118 70 100 120 88L170 50C178 44 188 46 195 54L215 76C242 82 282 74 306 54C315 47 326 52 330 62L344 116C348 129 336 138 316 138H34Z" fill="#F8FAFC"/>
+                                        <path d="M35 140C35 124 58 112 96 106L122 138H35Z" fill="#CBD5E1"/>
+                                        <path d="M122 88L170 50L202 88L154 136H118L122 88Z" fill="#94A3B8"/>
+                                        <path d="M202 88C236 92 278 82 306 54L328 106C296 118 248 120 202 88Z" fill="#475569"/>
+                                        <path d="M215 76C244 82 282 72 306 54L312 64C284 84 244 92 212 84L215 76Z" fill="#D4E137"/>
+                                        <path d="M316 52L325 32L336 37L326 58Z" fill="#D4E137"/>
+                                        <path d="M166 49L176 37L186 44L176 55Z" fill="#D4E137"/>
+                                        <line x1="136" y1="77" x2="154" y2="85" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                                        <line x1="150" y1="66" x2="168" y2="74" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                                        <line x1="164" y1="55" x2="182" y2="63" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Sub-tarjeta blanca flotante inferior -->
+                                <div class="relative -mt-20 mx-2 rounded-2xl bg-white border-2 border-zancada-cyan p-4 shadow-[4px_4px_0px_#0C2B4A] text-center">
+                                    <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                                        <span class="px-3 py-1 rounded-full bg-zancada-navy text-white text-[10px] font-geometric font-bold tracking-[0.14em] uppercase">
+                                            Personas Activas
+                                        </span>
+                                        <span class="px-3 py-1 rounded-full bg-zancada-cyan text-zancada-navy text-[10px] font-geometric font-bold tracking-[0.14em] uppercase inline-flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full border border-zancada-navy bg-zancada-navy/20"></span>
+                                            Comodidad
+                                        </span>
+                                    </div>
+
+                                    <div class="inline-flex flex-col items-center px-5 py-2 rounded-xl border-2 border-zancada-navy bg-white mb-1.5">
+                                        <svg class="w-7 h-7 mb-0.5" viewBox="0 0 40 40" fill="none">
+                                            <circle cx="20" cy="20" r="18" fill="#0C2B4A"/>
+                                            <path d="M9 16.5C12.5 13.5 16.5 13.5 20 16.5C23.5 19.5 27.5 19.5 31 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                                            <path d="M9 23.5C12.5 20.5 16.5 20.5 20 23.5C23.5 26.5 27.5 26.5 31 23.5" stroke="#7ACFE0" stroke-width="2.6" stroke-linecap="round"/>
+                                        </svg>
+                                        <span class="font-geometric font-extrabold italic text-sm tracking-[0.14em] text-zancada-navy">ZANCADA</span>
+                                    </div>
+                                    <p class="font-geometric font-medium text-xs text-zancada-navy">Cada zancada cuenta.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Etiquetas inferiores bajo la tarjeta -->
+                        <div class="mt-6 flex items-center justify-between px-2 text-xs font-geometric font-bold tracking-[0.16em] text-zancada-navy uppercase">
+                            <span>Zapatillas</span>
+                            <span>Tecnológica y Precisa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         3. ARQUITECTURA DE LA IDENTIDAD VISUAL (BENTO GRID)
+         ========================================================= -->
+    <section id="arquitectura-diseno" class="py-20 lg:py-28 bg-white border-b border-zancada-navy/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="max-w-3xl mb-14">
+                <span class="text-xs font-geometric font-bold uppercase tracking-[0.18em] text-zancada-cyanDark block mb-2">
+                    Ficha Técnica · Propuesta B
+                </span>
+                <h2 class="font-geometric font-extrabold text-3xl sm:text-4xl text-zancada-navy tracking-tight mb-4">
+                    Sistema de Identidad Visual
+                </h2>
+                <p class="text-base sm:text-lg text-zancada-navy/75 leading-relaxed">
+                    Todos los elementos gráficos de <strong>ZANCADA</strong> están construidos bajo una retícula modular que transmite precisión tecnológica, frescura y comodidad en movimiento.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-6">
+
+                <!-- TARJETA 1: Paleta Cromática Interactiva -->
+                <div class="md:col-span-6 lg:col-span-7 bento-card rounded-2xl bg-zancada-bg border border-zancada-navy/15 p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-4 mb-4">
+                            <span class="px-3 py-1 rounded-md bg-zancada-navy text-white font-geometric text-xs font-bold uppercase tracking-wider">
+                                01 · Paleta de Color
+                            </span>
+                            <span class="text-xs text-zancada-navy/60 font-medium">Clic para copiar código HEX</span>
+                        </div>
+                        <h3 class="font-geometric font-bold text-2xl text-zancada-navy mb-2">
+                            Equilibrio Técnico y Refrescante
+                        </h3>
+                        <p class="text-sm sm:text-base text-zancada-navy/75 leading-relaxed mb-6">
+                            El <strong>Azul Marino (#0C2B4A)</strong> aporta rigor y estabilidad; el <strong>Turquesa (#00B8C7)</strong> dinamiza la marca; el <strong>Blanco Frío (#F3F8FB)</strong> y el <strong>Celeste (#7ACFE0)</strong> refuerzan la ligereza y transpirabilidad del calzado.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="copyHex('#0C2B4A', 'Azul Marino')" class="group text-left rounded-xl bg-white p-2.5 border border-zancada-navy/15 hover:border-zancada-navy transition-all focus:outline-none">
+                            <div class="h-14 w-full rounded-lg bg-[#0C2B4A] mb-2.5 flex items-end p-2">
+                                <span class="text-[10px] font-mono text-white/90 opacity-0 group-hover:opacity-100 transition-opacity">Copiar</span>
+                            </div>
+                            <p class="font-geometric font-bold text-xs text-zancada-navy">Marino · 52%</p>
+                            <p class="font-mono text-[11px] text-zancada-navy/65">#0C2B4A</p>
+                        </button>
+
+                        <button onclick="copyHex('#00B8C7', 'Turquesa')" class="group text-left rounded-xl bg-white p-2.5 border border-zancada-navy/15 hover:border-zancada-cyan transition-all focus:outline-none">
+                            <div class="h-14 w-full rounded-lg bg-[#00B8C7] mb-2.5 flex items-end p-2">
+                                <span class="text-[10px] font-mono text-zancada-navy font-bold opacity-0 group-hover:opacity-100 transition-opacity">Copiar</span>
+                            </div>
+                            <p class="font-geometric font-bold text-xs text-zancada-navy">Turquesa · 22%</p>
+                            <p class="font-mono text-[11px] text-zancada-navy/65">#00B8C7</p>
+                        </button>
+
+                        <button onclick="copyHex('#F3F8FB', 'Blanco Frío')" class="group text-left rounded-xl bg-white p-2.5 border border-zancada-navy/15 hover:border-zancada-cyan transition-all focus:outline-none">
+                            <div class="h-14 w-full rounded-lg bg-[#F3F8FB] border border-slate-200 mb-2.5 flex items-end p-2">
+                                <span class="text-[10px] font-mono text-zancada-navy opacity-0 group-hover:opacity-100 transition-opacity">Copiar</span>
+                            </div>
+                            <p class="font-geometric font-bold text-xs text-zancada-navy">Blanco · 16%</p>
+                            <p class="font-mono text-[11px] text-zancada-navy/65">#F3F8FB</p>
+                        </button>
+
+                        <button onclick="copyHex('#7ACFE0', 'Celeste')" class="group text-left rounded-xl bg-white p-2.5 border border-zancada-navy/15 hover:border-zancada-sky transition-all focus:outline-none">
+                            <div class="h-14 w-full rounded-lg bg-[#7ACFE0] mb-2.5 flex items-end p-2">
+                                <span class="text-[10px] font-mono text-zancada-navy font-bold opacity-0 group-hover:opacity-100 transition-opacity">Copiar</span>
+                            </div>
+                            <p class="font-geometric font-bold text-xs text-zancada-navy">Celeste · 10%</p>
+                            <p class="font-mono text-[11px] text-zancada-navy/65">#7ACFE0</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TARJETA 2: Logotipo · Isologo -->
+                <div class="md:col-span-6 lg:col-span-5 bento-card rounded-2xl stripe-grid-dark text-white p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <span class="px-3 py-1 rounded-md bg-zancada-cyan text-zancada-navy font-geometric text-xs font-bold uppercase tracking-wider inline-block mb-4">
+                            02 · Logotipo · Isologo
+                        </span>
+                        <h3 class="font-geometric font-bold text-2xl text-white mb-2">
+                            Símbolo de Ondas + Marco Dinámico
+                        </h3>
+                        <p class="text-sm text-white/80 leading-relaxed mb-6">
+                            El <strong>isologo</strong> integra en un solo bloque el círculo marino con dos ondas (blanca y celeste) y el nombre <em>ZANCADA</em> en cursiva geométrica, enmarcados por un contenedor inclinado que sugiere avance constante.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl bg-white/10 border border-white/15 p-5">
+                        <div class="flex justify-center mb-4">
+                            <div class="isologo-frame px-6 py-3 rounded-2xl border-2 border-zancada-cyan bg-white text-zancada-navy shadow-[0_0_25px_rgba(0,184,199,0.3)]">
+                                <div class="isologo-frame-inner flex flex-col items-center">
+                                    <svg class="w-9 h-9 mb-1" viewBox="0 0 40 40" fill="none">
+                                        <circle cx="20" cy="20" r="18" fill="#0C2B4A"/>
+                                        <path d="M9 16.5C12.5 13.5 16.5 13.5 20 16.5C23.5 19.5 27.5 19.5 31 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                                        <path d="M9 23.5C12.5 20.5 16.5 20.5 20 23.5C23.5 26.5 27.5 26.5 31 23.5" stroke="#7ACFE0" stroke-width="2.6" stroke-linecap="round"/>
+                                    </svg>
+                                    <span class="font-geometric font-extrabold italic text-lg tracking-[0.16em]">ZANCADA</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15 text-xs">
+                            <div>
+                                <span class="text-zancada-sky font-geometric font-bold block">Ondas Fluidas</span>
+                                <span class="text-white/75">Ritmo, pisada suave y amortiguación.</span>
+                            </div>
+                            <div>
+                                <span class="text-zancada-sky font-geometric font-bold block">Inclinación 6°</span>
+                                <span class="text-white/75">Impulso hacia delante y dinamismo.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 3: Personalidad Tecnológica y Precisa -->
+                <div class="md:col-span-2 lg:col-span-4 bento-card rounded-2xl bg-white border border-zancada-navy/15 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-zancada-bg flex items-center justify-center text-zancada-navy mb-5 border border-zancada-navy/15">
+                            <svg class="w-6 h-6 text-zancada-cyanDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-geometric font-bold uppercase tracking-wider text-zancada-cyanDark">03 · Personalidad</span>
+                        <h3 class="font-geometric font-bold text-xl text-zancada-navy mt-1 mb-2.5">
+                            Tecnológica y Precisa
+                        </h3>
+                        <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                            La composición sobre cuadrícula técnica, líneas divisorias definidas y módulos ordenados refleja <strong>exactitud en el diseño</strong> y alta visibilidad en cualquier soporte.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zancada-navy/10 flex items-center justify-between text-xs font-geometric font-bold text-zancada-navy">
+                        <span>Retícula Estricta</span>
+                        <span class="px-2.5 py-0.5 rounded bg-zancada-bg text-zancada-cyanDark">Orden Modular</span>
+                    </div>
+                </div>
+
+                <!-- TARJETA 4: Tipografía Sans Serif Geométrica -->
+                <div class="md:col-span-2 lg:col-span-4 bento-card rounded-2xl bg-white border border-zancada-navy/15 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-zancada-bg flex items-center justify-center text-zancada-navy mb-5 border border-zancada-navy/15">
+                            <span class="font-geometric font-extrabold italic text-lg text-zancada-navy">Aa</span>
+                        </div>
+                        <span class="text-xs font-geometric font-bold uppercase tracking-wider text-zancada-cyanDark">04 · Tipografía</span>
+                        <h3 class="font-geometric font-bold text-xl text-zancada-navy mt-1 mb-2.5">
+                            Sans Serif Geométrica
+                        </h3>
+                        <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                            Trazos limpios, modernos y sin remates con espaciado amplio. Maximiza la <strong>legibilidad instantánea</strong> tanto en etiquetas deportivas como en entorno digital.
+                        </p>
+                    </div>
+                    <div class="mt-6 p-3.5 rounded-xl bg-zancada-bg border border-zancada-navy/15">
+                        <p class="font-geometric font-extrabold italic text-base tracking-[0.15em] text-zancada-navy">ZANCADA · MOVE</p>
+                        <p class="font-geometric text-xs text-zancada-navy/65 mt-0.5">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ 0123456789</p>
+                    </div>
+                </div>
+
+                <!-- TARJETA 5: Público MOVE y Valor Comodidad -->
+                <div class="md:col-span-2 lg:col-span-4 bento-card rounded-2xl bg-zancada-bg border-2 border-zancada-cyan/40 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-zancada-cyan text-zancada-navy flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-geometric font-bold uppercase tracking-wider text-zancada-navy">05 · Estrategia</span>
+                        <h3 class="font-geometric font-bold text-xl text-zancada-navy mt-1 mb-2.5">
+                            Público MOVE · Valor Comodidad
+                        </h3>
+                        <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                            Enfocada a <strong>personas activas</strong> que buscan resistencia y confort diario. El lema <em>«Cada zancada cuenta.»</em> resume el compromiso de acompañar cada paso sin fatiga.
+                        </p>
+                    </div>
+                    <div class="mt-6 flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-full bg-zancada-navy text-white text-xs font-geometric font-bold">Personas Activas</span>
+                        <span class="px-3 py-1 rounded-full bg-zancada-cyan text-zancada-navy text-xs font-geometric font-bold">Comodidad</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. ESCAPARATE TÉCNICO DEL PRODUCTO (ZAPATILLAS ZANCADA)
+         ========================================================= -->
+    <section id="producto" class="py-20 stripe-grid-light border-b border-zancada-navy/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="text-xs font-geometric font-bold uppercase tracking-[0.18em] text-zancada-cyanDark block mb-2">
+                        Producto · Zapatillas
+                    </span>
+                    <h2 class="font-geometric font-extrabold text-3xl sm:text-4xl text-zancada-navy tracking-tight">
+                        Ingeniería aplicada a la comodidad
+                    </h2>
+                </div>
+                <p class="text-sm text-zancada-navy/75 max-w-md">
+                    Características técnicas diseñadas para responder al ritmo diario del público <strong>MOVE</strong>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-zancada-navy/15 shadow-sm hover:border-zancada-cyan transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold text-zancada-navy bg-zancada-bg px-2.5 py-1 rounded border border-zancada-navy/10">MÓDULO // 01</span>
+                        <span class="w-3 h-3 rounded-full bg-zancada-volt border border-zancada-navy/20"></span>
+                    </div>
+                    <h3 class="font-geometric font-bold text-lg text-zancada-navy mb-2">Cápsula de Impulso Reactiva</h3>
+                    <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                        Amortiguación trasera de alta densidad que absorbe el impacto al caminar o entrenar y devuelve energía de forma fluida.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-zancada-navy/15 shadow-sm hover:border-zancada-cyan transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold text-zancada-navy bg-zancada-bg px-2.5 py-1 rounded border border-zancada-navy/10">MÓDULO // 02</span>
+                        <span class="w-3 h-3 rounded-full bg-zancada-cyan"></span>
+                    </div>
+                    <h3 class="font-geometric font-bold text-lg text-zancada-navy mb-2">Upper Transpirable Ligero</h3>
+                    <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                        Malla técnica blanca con refuerzos laterales estructurados que sujetan el pie sin añadir peso innecesario.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-zancada-navy/15 shadow-sm hover:border-zancada-cyan transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold text-zancada-navy bg-zancada-bg px-2.5 py-1 rounded border border-zancada-navy/10">MÓDULO // 03</span>
+                        <span class="w-3 h-3 rounded-full bg-zancada-navy"></span>
+                    </div>
+                    <h3 class="font-geometric font-bold text-lg text-zancada-navy mb-2">Ajuste Ergonómico Diario</h3>
+                    <p class="text-sm text-zancada-navy/75 leading-relaxed">
+                        Cuello acolchado y tirador trasero de acceso rápido para acompañar jornadas activas de principio a fin.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. MINIJUEGO INTERACTIVO: ZANCADA RUNNER
+         ========================================================= -->
+    <section id="minijuego" class="py-20 lg:py-24 stripe-grid-dark text-white border-b-2 border-zancada-cyan">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zancada-cyan/20 text-zancada-sky font-geometric text-xs font-bold uppercase tracking-[0.16em] mb-2">
+                        Experiencia Interactiva · MOVE
+                    </span>
+                    <h2 class="font-geometric font-extrabold text-3xl sm:text-4xl text-white tracking-tight">
+                        ZANCADA <span class="text-zancada-cyan">RUNNER</span>
+                    </h2>
+                </div>
+                <p class="text-sm text-white/75 max-w-md">
+                    Pon a prueba tus zapatillas ZANCADA. <strong>Salta</strong> las vallas y <strong>atrapa los regalos voladores (+1% DTO)</strong> en el aire, y <strong>agáchate</strong> bajo los drones.
+                </p>
+            </div>
+
+            <!-- Contenedor Principal del Juego -->
+            <div class="rounded-3xl bg-white p-3 sm:p-4 border-[3px] border-zancada-cyan shadow-stripe">
+                
+                <!-- Marcador Superior -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 mb-3 rounded-2xl bg-zancada-bg border border-zancada-navy/10 text-zancada-navy">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-zancada-volt border border-zancada-navy/30"></span>
+                        <span class="font-geometric font-bold text-xs sm:text-sm uppercase tracking-wider">Pista de Pruebas ZNC-01</span>
+                    </div>
+                    <div class="flex items-center gap-5 font-geometric">
+                        <div class="text-xs sm:text-sm">
+                            <span class="text-zancada-navy/60 font-semibold">ZANCADAS: </span>
+                            <span id="score-display" class="font-extrabold text-base text-zancada-navy">0000</span>
+                        </div>
+                        <div class="text-xs sm:text-sm">
+                            <span class="text-zancada-navy/60 font-semibold">RÉCORD: </span>
+                            <span id="highscore-display" class="font-extrabold text-base text-zancada-cyanDark">0000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Área del Canvas -->
+                <div id="game-container" class="relative w-full h-[280px] sm:h-[330px] rounded-2xl overflow-hidden border-2 border-zancada-navy/15 bg-zancada-bg select-none">
+                    <canvas id="game-canvas"></canvas>
+
+                    <!-- Pantalla Superpuesta (Inicio / Game Over) -->
+                    <div id="game-overlay" class="absolute inset-0 bg-zancada-navy/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-200">
+                        <div class="isologo-frame px-4 py-1 rounded-lg bg-zancada-cyan text-zancada-navy font-geometric font-extrabold italic text-xs tracking-widest uppercase mb-3">
+                            <span id="overlay-badge" class="isologo-frame-inner block">Listo para correr</span>
+                        </div>
+                        <h3 id="overlay-title" class="font-geometric font-extrabold text-2xl sm:text-3xl text-white mb-2">
+                            Cada zancada cuenta
+                        </h3>
+                        <p id="overlay-subtitle" class="text-sm text-white/80 max-w-md mb-6">
+                            Usa <kbd class="px-2 py-0.5 rounded bg-white/15 text-zancada-sky font-mono text-xs">Espacio</kbd> o <kbd class="px-2 py-0.5 rounded bg-white/15 text-zancada-sky font-mono text-xs">↑</kbd> para saltar, y <kbd class="px-2 py-0.5 rounded bg-white/15 text-zancada-sky font-mono text-xs">↓</kbd> para agacharte (o los botones inferiores).
+                        </p>
+                        <button id="start-game-btn" type="button" class="px-8 py-3.5 rounded-xl bg-zancada-volt text-zancada-navy font-geometric font-extrabold text-base tracking-wide hover:brightness-105 active:scale-95 transition-all shadow-[4px_4px_0px_#00B8C7] flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                            </svg>
+                            <span id="start-btn-text">Empezar Carrera</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones de Control Externos (Ideales para móvil, tablet y ratón) -->
+                <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+                    <button id="btn-duck" type="button" class="py-3.5 px-4 rounded-2xl bg-zancada-bg hover:bg-zancada-sky/30 active:bg-zancada-cyan text-zancada-navy border-2 border-zancada-navy/20 font-geometric font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors select-none">
+                        <svg class="w-5 h-5 text-zancada-cyanDark" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        </svg>
+                        <span>Agacharse (↓)</span>
+                    </button>
+
+                    <button id="btn-jump" type="button" class="py-3.5 px-4 rounded-2xl bg-zancada-navy hover:bg-zancada-navyLight active:bg-zancada-cyan active:text-zancada-navy text-white border-2 border-zancada-navy font-geometric font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors select-none">
+                        <svg class="w-5 h-5 text-zancada-volt" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                        </svg>
+                        <span>Saltar (Espacio / ↑)</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         6. SECCIÓN DE ENCUESTA GOOGLE FORMS INTEGRADA
+         ========================================================= -->
+    <section id="encuesta" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zancada-cyan text-zancada-navy font-geometric text-xs font-bold uppercase tracking-wider mb-3">
+                    Propuesta B · Test de Marca
+                </span>
+                <h2 class="font-geometric font-extrabold text-3xl sm:text-4xl text-zancada-navy tracking-tight mb-3">
+                    Encuesta Oficial de ZANCADA
+                </h2>
+                <p class="text-base text-zancada-navy/75">
+                    Completa el formulario directamente aquí abajo o ábrelo en una nueva pestaña de Google Forms.
+                </p>
+            </div>
+
+            <!-- Barra de acceso rápido en pestaña nueva -->
+            <div class="mb-6 rounded-2xl bg-zancada-navy text-white p-5 sm:p-6 shadow-stripe border border-zancada-cyan/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full bg-zancada-cyan shrink-0"></span>
+                    <p class="text-sm text-white/90 font-medium">
+                        ¿Prefieres rellenar la encuesta a pantalla completa en Google Forms?
+                    </p>
+                </div>
+                <a 
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSdnUl7DU3ybE3obqPiEna7InORTVQbM02-u0c_-sVUr1e7KVg/viewform?usp=header" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-zancada-cyan text-zancada-navy font-geometric font-bold text-sm hover:bg-zancada-sky transition-colors whitespace-nowrap inline-flex items-center justify-center gap-2"
+                >
+                    <span>Abrir en Nueva Pestaña</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Contenedor del Formulario de Google Incrustado -->
+            <div class="rounded-3xl bg-zancada-bg border-2 border-zancada-navy/15 overflow-hidden shadow-stripe">
+                <!-- Barra de estado y recarga -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-white border-b border-zancada-navy/10 text-xs font-geometric text-zancada-navy/75">
+                    <span id="form-status-text" class="flex items-center gap-2 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-zancada-cyan animate-pulse"></span>
+                        Cargando encuesta oficial de Google Forms…
+                    </span>
+                    <div class="flex items-center gap-3">
+                        <button 
+                            type="button" 
+                            onclick="reloadSurveyIframe()" 
+                            class="px-3 py-1 rounded-lg bg-zancada-bg hover:bg-zancada-sky/30 text-zancada-navy font-bold transition-colors"
+                        >
+                            ↻ Recargar
+                        </button>
+                        <a 
+                            href="https://docs.google.com/forms/d/e/1FAIpQLSdnUl7DU3ybE3obqPiEna7InORTVQbM02-u0c_-sVUr1e7KVg/viewform?usp=header" 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            class="text-zancada-cyanDark hover:underline font-bold"
+                        >
+                            Abrir fuera ↗
+                        </a>
+                    </div>
+                </div>
+
+                <div class="relative w-full bg-white min-h-[780px]">
+                    <div id="form-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-white z-10 p-6 text-center transition-opacity duration-300">
+                        <div class="w-10 h-10 border-4 border-zancada-cyan/30 border-t-zancada-navy rounded-full animate-spin mb-3"></div>
+                        <p class="font-geometric font-bold text-zancada-navy text-sm">Cargando formulario de ZANCADA...</p>
+                        <p class="text-xs text-zancada-navy/60 mt-1 max-w-sm">
+                            Si tu navegador bloquea formularios integrados, usa el botón <strong>«Abrir en Nueva Pestaña»</strong> de arriba.
+                        </p>
+                    </div>
+                    <iframe 
+                        id="zancada-form-iframe"
+                        src="https://docs.google.com/forms/d/e/1FAIpQLSdnUl7DU3ybE3obqPiEna7InORTVQbM02-u0c_-sVUr1e7KVg/viewform?embedded=true" 
+                        width="100%" 
+                        height="860" 
+                        frameborder="0" 
+                        marginheight="0" 
+                        marginwidth="0"
+                        loading="eager"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allow="clipboard-write"
+                        title="Encuesta de identidad de marca ZANCADA"
+                        onload="onSurveyIframeLoaded()"
+                        class="w-full bg-white relative z-0"
+                    >
+                        Cargando formulario…
+                    </iframe>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =========================================================
+         7. FOOTER
+         ========================================================= -->
+    <footer class="bg-zancada-navy text-white py-12 border-t border-white/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="isologo-frame px-3.5 py-1 rounded-lg bg-white text-zancada-navy font-geometric font-extrabold italic text-sm tracking-[0.14em]">
+                    <span class="isologo-frame-inner block">ZANCADA</span>
+                </div>
+                <span class="text-sm text-white/80">Cada zancada cuenta.</span>
+            <div class="text-xs text-white/60 font-geometric tracking-wider uppercase flex flex-wrap items-center gap-3">
+                <span>Ropa y Calzado · Público MOVE · Valor: Comodidad</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-zancada-sky font-mono lowercase">v17.12.26.2.0</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: UTILIDADES + MINIJUEGO ZANCADA RUNNER
+         ========================================================= -->
+    <script>
+        // --- 1. Utilidades de interfaz ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function copyHex(hexCode, colorName) {
+            const tempInput = document.createElement('input');
+            tempInput.value = hexCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copiado ${colorName}: ${hexCode}`);
+            } catch (err) {
+                showToast(`${colorName}: ${hexCode}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function previewShoeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgPreview = document.getElementById('custom-shoe-preview');
+                const vectorPreview = document.getElementById('vector-shoe-preview');
+                imgPreview.src = e.target.result;
+                imgPreview.classList.remove('hidden');
+                vectorPreview.classList.add('hidden');
+                showToast('Imagen de zapatilla actualizada');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function onSurveyIframeLoaded() {
+            const loader = document.getElementById('form-loader');
+            const statusText = document.getElementById('form-status-text');
+            if (loader) {
+                loader.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => loader.classList.add('hidden'), 300);
+            }
+            if (statusText) {
+                statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-500"></span> Encuesta lista para responder';
+            }
+        }
+
+        function reloadSurveyIframe() {
+            const iframe = document.getElementById('zancada-form-iframe');
+            const loader = document.getElementById('form-loader');
+            const statusText = document.getElementById('form-status-text');
+            if (loader) {
+                loader.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            }
+            if (statusText) {
+                statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-zancada-cyan animate-pulse"></span> Recargando encuesta…';
+            }
+            if (iframe) {
+                iframe.src = 'https://docs.google.com/forms/d/e/1FAIpQLSdnUl7DU3ybE3obqPiEna7InORTVQbM02-u0c_-sVUr1e7KVg/viewform?embedded=true&t=' + Date.now();
+            }
+        }
+
+            window.openDiscountSummary = function() {
+                const modal = document.getElementById('discount-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeDiscountSummary = function() {
+                const modal = document.getElementById('discount-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            function spawnGift() {
+                if (accumulatedDiscount >= maxDiscount) return;
+                // Altura ideal para cogerlo saltando (entre 95px y 140px sobre el suelo)
+                const altitude = 95 + Math.random() * 45;
+                gifts.push({
+                    x: width + 40,
+                    baseY: groundY - altitude,
+                    y: groundY - altitude,
+                    width: 32,
+                    height: 38,
+                    wave: Math.random() * Math.PI * 2
+                });
+            }
+
+            function drawGifts() {
+                for (let i = 0; i < gifts.length; i++) {
+                    const g = gifts[i];
+                    const cx = g.x + g.width / 2;
+
+                    // Paracaídas cian y blanco
+                    ctx.fillStyle = '#00B8C7';
+                    ctx.strokeStyle = '#0C2B4A';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, g.y + 10, 14, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Cuerdas
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 11, g.y + 10);
+                    ctx.lineTo(cx - 6, g.y + 20);
+                    ctx.moveTo(cx + 11, g.y + 10);
+                    ctx.lineTo(cx + 6, g.y + 20);
+                    ctx.stroke();
+
+                    // Caja de regalo
+                    ctx.fillStyle = '#0C2B4A';
+                    drawRoundedRect(cx - 11, g.y + 20, 22, 18, 3);
+                    ctx.fill();
+
+                    // Tapa y lazo amarillo flúor
+                    ctx.fillStyle = '#D4E137';
+                    ctx.fillRect(cx - 12, g.y + 18, 24, 5);
+                    ctx.fillRect(cx - 2.5, g.y + 18, 5, 20);
+
+                    // Etiqueta +1%
+                    ctx.font = '800 10px Outfit, sans-serif';
+                    ctx.fillStyle = '#0C2B4A';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('+1%', cx, g.y - 6);
+                }
+            }
+
+            function drawFloatingTexts() {
+                for (let i = 0; i < floatingTexts.length; i++) {
+                    const ft = floatingTexts[i];
+                    ctx.save();
+                    ctx.globalAlpha = ft.alpha;
+                    ctx.font = '800 16px Outfit, sans-serif';
+                    ctx.fillStyle = '#0C2B4A';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+                    ctx.fillStyle = '#D4E137';
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+                }
+            }
+
+            function buildBackgroundCache() {
+                const bgW = width + 64;
+                const bgH = height;
+                bgCanvas.width = bgW;
+                bgCanvas.height = bgH;
+                bgCtx.fillStyle = '#F3F8FB';
+                bgCtx.fillRect(0, 0, bgW, bgH);
+
+                bgCtx.strokeStyle = 'rgba(12, 43, 74, 0.08)';
+                bgCtx.lineWidth = 1;
+                bgCtx.beginPath();
+                for (let x = 0; x <= bgW; x += 32) {
+                    bgCtx.moveTo(x + 0.5, 0);
+                    bgCtx.lineTo(x + 0.5, groundY);
+                }
+                for (let y = 0; y <= groundY; y += 32) {
+                    bgCtx.moveTo(0, y + 0.5);
+                    bgCtx.lineTo(bgW, y + 0.5);
+                }
+                bgCtx.stroke();
+            }
+
+            function resizeCanvas() {
+                const rect = container.getBoundingClientRect();
+                width = Math.max(300, Math.floor(rect.width));
+                height = Math.max(220, Math.floor(rect.height));
+                canvas.width = width;
+                canvas.height = height;
+                groundY = height - 48;
+                runner.y = groundY - (runner.isDucking ? runner.duckHeight : runner.standHeight);
+                buildBackgroundCache();
+                if (!isPlaying) {
+                    drawScene();
+                }
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function jump() {
+                if (!isPlaying) return;
+                if (runner.isGrounded) {
+                    runner.vy = runner.jumpForce;
+                    runner.isGrounded = false;
+                    runner.isDucking = false;
+                    spawnDust(runner.x + 15, groundY, '#00B8C7', 5);
+                }
+            }
+
+            function setDuck(ducking) {
+                if (!isPlaying) return;
+                runner.isDucking = ducking;
+                if (ducking && !runner.isGrounded && runner.vy < 7) {
+                    runner.vy = 9;
+                }
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code) && isPlaying) {
+                    e.preventDefault();
+                }
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    if (!isPlaying && overlay.style.display !== 'none' && document.activeElement === startBtn) {
+                        return;
+                    }
+                    jump();
+                }
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+                    setDuck(true);
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+                    setDuck(false);
+                }
+            });
+
+            btnJump.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                jump();
+            });
+
+            btnDuck.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                setDuck(true);
+            });
+            btnDuck.addEventListener('pointerup', () => setDuck(false));
+            btnDuck.addEventListener('pointerleave', () => setDuck(false));
+            btnDuck.addEventListener('pointercancel', () => setDuck(false));
+
+            let touchStartY = 0;
+            canvas.addEventListener('touchstart', (e) => {
+                if (!isPlaying) return;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!isPlaying) return;
+                const deltaY = e.touches[0].clientY - touchStartY;
+                if (deltaY > 25) {
+                    setDuck(true);
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', () => {
+                if (!isPlaying) return;
+                if (runner.isDucking) {
+                    setDuck(false);
+                } else {
+                    jump();
+                }
+            });
+
+            function spawnDust(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 14,
+                        y: y - Math.random() * 4,
+                        vx: -Math.random() * 3 - 1,
+                        vy: -Math.random() * 2.5,
+                        size: Math.random() * 3.5 + 2,
+                        alpha: 1,
+                        color: color
+                    });
+                }
+            }
+
+            function spawnObstacle() {
+                const isHighObstacle = score > 80 && Math.random() > 0.5;
+                if (isHighObstacle) {
+                    obstacles.push({
+                        type: 'drone',
+                        x: width + 40,
+                        y: groundY - 76,
+                        width: 46,
+                        height: 24
+                    });
+                } else {
+                    const tall = Math.random() > 0.65;
+                    obstacles.push({
+                        type: 'hurdle',
+                        x: width + 40,
+                        y: groundY - (tall ? 44 : 32),
+                        width: tall ? 26 : 34,
+                        height: tall ? 44 : 32
+                    });
+                }
+            }
+
+            function drawZancadaShoe(footX, footY, angle) {
+                ctx.save();
+                ctx.translate(footX, footY);
+                ctx.rotate(angle);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#0C2B4A';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(-8, -6, 22, 10, [4, 7, 3, 3]);
+                } else {
+                    ctx.rect(-8, -6, 22, 10);
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#D4E137';
+                ctx.fillRect(-7, -1, 9, 4);
+
+                ctx.fillStyle = '#00B8C7';
+                ctx.fillRect(-1, -3, 8, 2);
+
+                ctx.restore();
+            }
+
+            function drawRoundedRect(x, y, w, h, r) {
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(x, y, w, h, r);
+                } else {
+                    ctx.rect(x, y, w, h);
+                }
+            }
+
+            function drawRunner() {
+                const currentH = runner.isDucking ? runner.duckHeight : runner.standHeight;
+                const rx = runner.x;
+                const ry = runner.y;
+
+                // Sombra en el suelo
+                const distFromGround = Math.max(0, groundY - (ry + currentH));
+                const shadowScale = Math.max(0.35, 1 - distFromGround / 180);
+                ctx.fillStyle = 'rgba(12, 43, 74, 0.16)';
+                ctx.beginPath();
+                ctx.ellipse(rx + 22, groundY + 2, 20 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (runner.isDucking) {
+                    const swing = Math.sin(runner.runCycle) * 7;
+
+                    ctx.strokeStyle = '#0C2B4A';
+                    ctx.lineWidth = 7;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 14, ry + 26);
+                    ctx.lineTo(rx + 6 - swing, groundY - 6);
+                    ctx.stroke();
+                    drawZancadaShoe(rx + 6 - swing, groundY - 5, -0.15);
+
+                    ctx.fillStyle = '#0C2B4A';
+                    drawRoundedRect(rx + 8, ry + 12, 28, 16, 8);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#00B8C7';
+                    ctx.fillRect(rx + 14, ry + 15, 16, 4);
+
+                    ctx.fillStyle = '#0C2B4A';
+                    ctx.beginPath();
+                    ctx.arc(rx + 38, ry + 14, 10, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#D4E137';
+                    ctx.fillRect(rx + 30, ry + 9, 17, 3.5);
+
+                    ctx.strokeStyle = '#153F69';
+                    ctx.lineWidth = 7;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 24, ry + 26);
+                    ctx.lineTo(rx + 30 + swing, groundY - 6);
+                    ctx.stroke();
+                    drawZancadaShoe(rx + 30 + swing, groundY - 5, 0.1);
+                } else {
+                    const legSwing = runner.isGrounded ? Math.sin(runner.runCycle) * 14 : 10;
+                    const armSwing = runner.isGrounded ? -Math.sin(runner.runCycle) * 12 : -14;
+                    const bob = runner.isGrounded ? Math.abs(Math.cos(runner.runCycle)) * 3 : 0;
+
+                    ctx.strokeStyle = '#7ACFE0';
+                    ctx.lineWidth = 5.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 22, ry + 28 + bob);
+                    ctx.lineTo(rx + 22 - armSwing, ry + 42 + bob);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#153F69';
+                    ctx.lineWidth = 7;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 20, ry + 46 + bob);
+                    ctx.lineTo(rx + 18 - legSwing, groundY - 7 - (runner.isGrounded ? 0 : 4));
+                    ctx.stroke();
+                    drawZancadaShoe(rx + 18 - legSwing, groundY - 6 - (runner.isGrounded ? 0 : 4), runner.isGrounded ? -legSwing * 0.02 : 0.25);
+
+                    ctx.fillStyle = '#0C2B4A';
+                    drawRoundedRect(rx + 12, ry + 22 + bob, 20, 27, 8);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#00B8C7';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 15, ry + 33 + bob);
+                    ctx.quadraticCurveTo(rx + 22, ry + 29 + bob, rx + 29, ry + 33 + bob);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#0C2B4A';
+                    ctx.beginPath();
+                    ctx.arc(rx + 23, ry + 11 + bob, 10.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#D4E137';
+                    ctx.fillRect(rx + 13, ry + 6 + bob, 20, 4);
+
+                    ctx.strokeStyle = '#0C2B4A';
+                    ctx.lineWidth = 7.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 23, ry + 46 + bob);
+                    ctx.lineTo(rx + 24 + legSwing, groundY - 7 - (runner.isGrounded ? 0 : 6));
+                    ctx.stroke();
+                    drawZancadaShoe(rx + 24 + legSwing, groundY - 6 - (runner.isGrounded ? 0 : 6), runner.isGrounded ? legSwing * 0.02 : -0.2);
+
+                    ctx.strokeStyle = '#00B8C7';
+                    ctx.lineWidth = 5.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + 22, ry + 28 + bob);
+                    ctx.lineTo(rx + 24 + armSwing, ry + 42 + bob);
+                    ctx.stroke();
+                }
+            }
+
+            function drawObstacles() {
+                for (let i = 0; i < obstacles.length; i++) {
+                    const obs = obstacles[i];
+                    if (obs.type === 'hurdle') {
+                        ctx.fillStyle = '#0C2B4A';
+                        drawRoundedRect(obs.x, obs.y, obs.width, obs.height, [6, 6, 2, 2]);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#00B8C7';
+                        ctx.fillRect(obs.x + 3, obs.y + 6, obs.width - 6, 5);
+                        ctx.fillStyle = '#D4E137';
+                        ctx.fillRect(obs.x + 3, obs.y + 15, obs.width - 6, 4);
+                    } else {
+                        ctx.fillStyle = '#0C2B4A';
+                        drawRoundedRect(obs.x, obs.y, obs.width, obs.height, 10);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#00B8C7';
+                        ctx.fillRect(obs.x + 6, obs.y + 6, obs.width - 12, 6);
+
+                        const propW = Math.sin(frameCount * 0.6) * 14;
+                        ctx.strokeStyle = '#D4E137';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(obs.x + 12 - propW, obs.y - 3);
+                        ctx.lineTo(obs.x + 12 + propW, obs.y - 3);
+                        ctx.moveTo(obs.x + obs.width - 12 - propW, obs.y - 3);
+                        ctx.lineTo(obs.x + obs.width - 12 + propW, obs.y - 3);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            function drawScene() {
+                const offsetX = -(bgOffset % 32);
+                ctx.drawImage(bgCanvas, offsetX, 0);
+
+                ctx.font = '800 italic 44px Outfit, sans-serif';
+                ctx.fillStyle = 'rgba(12, 43, 74, 0.045)';
+                ctx.textAlign = 'center';
+                ctx.fillText('ZANCADA · MOVE', width / 2, groundY / 2 + 15);
+
+                ctx.fillStyle = '#0C2B4A';
+                ctx.fillRect(0, groundY, width, height - groundY);
+
+                ctx.fillStyle = '#00B8C7';
+                ctx.fillRect(0, groundY, width, 4);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                const dashSpacing = 60;
+                const dashOffset = -(bgOffset % dashSpacing);
+                for (let x = dashOffset; x < width; x += dashSpacing) {
+                    ctx.fillRect(x, groundY + 18, 24, 3);
+                }
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                }
+                ctx.globalAlpha = 1;
+
+                drawObstacles();
+                drawGifts();
+                drawRunner();
+                drawFloatingTexts();
+            }
+
+            function update(timestamp) {
+                if (!isPlaying) return;
+
+                if (!lastTime) lastTime = timestamp;
+                const dt = Math.min(2.5, (timestamp - lastTime) / 16.6667);
+                lastTime = timestamp;
+
+                frameCount += dt;
+                bgOffset += gameSpeed * dt;
+
+                scoreAccumulator += 0.28 * dt;
+                if (scoreAccumulator >= 1) {
+                    const add = Math.floor(scoreAccumulator);
+                    score += add;
+                    scoreAccumulator -= add;
+                    scoreEl.textContent = String(score).padStart(4, '0');
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreEl.textContent = String(highScore).padStart(4, '0');
+                    }
+                }
+
+                gameSpeed = Math.min(14.5, 7.5 + score * 0.005);
+
+                const targetHeight = runner.isDucking ? runner.duckHeight : runner.standHeight;
+                if (!runner.isGrounded) {
+                    runner.vy += runner.gravity * dt;
+                    runner.y += runner.vy * dt;
+                    if (runner.y >= groundY - targetHeight) {
+                        runner.y = groundY - targetHeight;
+                        runner.vy = 0;
+                        runner.isGrounded = true;
+                        spawnDust(runner.x + 20, groundY, '#D4E137', 4);
+                    }
+                } else {
+                    runner.y = groundY - targetHeight;
+                    runner.runCycle += gameSpeed * 0.045 * dt;
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.alpha -= 0.045 * dt;
+                    if (p.alpha <= 0) particles.splice(i, 1);
+                }
+
+                nextObstacleTimer -= dt;
+                if (nextObstacleTimer <= 0) {
+                    spawnObstacle();
+                    const minGap = Math.max(44, 82 - gameSpeed * 2.2);
+                    nextObstacleTimer = minGap + Math.random() * 40;
+                }
+
+                // Aparición periódica de regalos voladores en el cielo
+                nextGiftTimer -= dt;
+                if (nextGiftTimer <= 0) {
+                    spawnGift();
+                    nextGiftTimer = 140 + Math.random() * 110;
+                }
+
+                const rBox = {
+                    x: runner.x + 12,
+                    y: runner.y + 6,
+                    w: runner.width - 20,
+                    h: targetHeight - 10
+                };
+
+                // Actualizar y comprobar colisión con regalos (+1% DTO)
+                for (let i = gifts.length - 1; i >= 0; i--) {
+                    const g = gifts[i];
+                    g.x -= (gameSpeed * 0.85) * dt;
+                    g.wave += 0.06 * dt;
+                    g.y = g.baseY + Math.sin(g.wave) * 10;
+
+                    if (
+                        rBox.x < g.x + g.width &&
+                        rBox.x + rBox.w > g.x &&
+                        rBox.y < g.y + g.height &&
+                        rBox.y + rBox.h > g.y
+                    ) {
+                        if (accumulatedDiscount < maxDiscount) {
+                            accumulatedDiscount += 1;
+                            updateDiscountUI();
+                        }
+                        spawnDust(g.x + g.width / 2, g.y + g.height / 2, '#D4E137', 8);
+                        floatingTexts.push({
+                            text: '+1% DTO!',
+                            x: g.x + g.width / 2,
+                            y: g.y,
+                            alpha: 1
+                        });
+                        showToast(`¡Regalo atrapado! Tienes un ${accumulatedDiscount}% de descuento.`);
+                        gifts.splice(i, 1);
+                        continue;
+                    }
+
+                    if (g.x + g.width < -50) {
+                        gifts.splice(i, 1);
+                    }
+                }
+
+                // Animar textos flotantes "+1% DTO!"
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y -= 1.2 * dt;
+                    ft.alpha -= 0.025 * dt;
+                    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+                }
+
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.x -= gameSpeed * dt;
+
+                    if (
+                        rBox.x < obs.x + obs.width - 4 &&
+                        rBox.x + rBox.w > obs.x + 4 &&
+                        rBox.y < obs.y + obs.height - 4 &&
+                        rBox.y + rBox.h > obs.y + 4
+                    ) {
+                        gameOver();
+                        return;
+                    }
+
+                    if (obs.x + obs.width < -50) {
+                        obstacles.splice(i, 1);
+                    }
+                }
+
+                drawScene();
+                animationId = requestAnimationFrame(update);
+            }
+
+            function startGame() {
+                isPlaying = true;
+                lastTime = 0;
+                score = 0;
+                scoreAccumulator = 0;
+                gameSpeed = 7.5;
+                frameCount = 0;
+                obstacles = [];
+                gifts = [];
+                floatingTexts = [];
+                particles = [];
+                nextObstacleTimer = 30;
+                nextGiftTimer = 95;
+
+                runner.isDucking = false;
+                runner.isGrounded = true;
+                runner.vy = 0;
+                runner.y = groundY - runner.standHeight;
+
+                scoreEl.textContent = '0000';
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                
+                if (animationId) cancelAnimationFrame(animationId);
+                animationId = requestAnimationFrame(update);
+            }
+
+            function gameOver() {
+                isPlaying = false;
+                cancelAnimationFrame(animationId);
+                drawScene();
+
+                overlayBadge.textContent = '¡Buen intento!';
+                overlayTitle.textContent = `Has logrado ${score} zancadas`;
+                overlaySubtitle.innerHTML = score >= highScore && score > 0
+                    ? '¡Nuevo récord personal! Cada zancada cuenta.'
+                    : 'Salta las vallas y agáchate bajo los drones para superar tu marca.';
+                startBtnText.textContent = 'Volver a Correr';
+
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+            }
+
+            startBtn.addEventListener('click', startGame);
+            drawScene();
+        });
+    </script>
+</body>
+</html>
